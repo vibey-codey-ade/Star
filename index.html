@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Star Exam Prep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+[hidden]{display:none!important}img{max-width:100%}
+/* Layout: one sticky nav, hash-routed "branches" (Home is the long page); navy + gold taken from the logo. */
+:root{
+  --navy-950:#050d2b; --navy-900:#0a1747; --navy-800:#112070; --navy-700:#1a2f95;
+  --blue:#3558ee; --gold:#ffc21a; --gold-deep:#ff9f0a;
+  --ink:#f1f4ff; --muted:#a9b4e0; --line:rgba(150,170,255,.18);
+  --good:#38d996; --bad:#ff6b7a;
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--navy-950);color:var(--ink);font:400 16px/1.6 var(--f-body);
+  background-image:radial-gradient(900px 500px at 85% -5%,rgba(255,194,26,.14),transparent 60%),radial-gradient(900px 600px at 0% 20%,rgba(53,88,238,.22),transparent 60%);
+  background-attachment:fixed;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--navy-950)}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.muted{color:var(--muted)}
+.gold{color:var(--gold)}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(5,13,43,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:16px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--f-display);font-weight:800;font-size:1.25rem;flex:none}
+.brand img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.brand span b{color:var(--gold)}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;min-width:0;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{white-space:nowrap;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:500;color:var(--muted);transition:background .2s,color .2s}
+.links a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.links a.on{background:var(--gold);color:var(--navy-950);font-weight:700}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:700 1rem var(--f-body);padding:13px 22px;border-radius:12px;text-decoration:none;transition:transform .15s,box-shadow .15s,background .2s}
+.btn-gold{background:linear-gradient(180deg,var(--gold),var(--gold-deep));color:var(--navy-950);box-shadow:0 8px 24px rgba(255,170,0,.3)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,170,0,.4)}
+.btn-ghost{background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{background:rgba(255,255,255,.13)}
+.btn-sm{padding:8px 14px;font-size:.9rem;border-radius:10px}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+/* hero */
+.hero{padding-block:28px 56px;text-align:center}
+.logo-frame{position:relative;max-width:880px;margin:0 auto;aspect-ratio:1536/800;overflow:hidden;
+  -webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 44%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 44%,#000 55%,transparent 100%)}
+.logo-frame img{width:100%;display:block}
+.hero h1{margin-top:6px}
+.hero p.lead{max-width:640px;margin:18px auto 28px;font-size:1.15rem;color:var(--muted)}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.exam-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.tag{padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;color:var(--muted);background:rgba(255,255,255,.04)}
+
+/* sections */
+section.band{padding-block:72px}
+.band.alt{background:linear-gradient(180deg,rgba(17,32,112,.45),rgba(10,23,71,.2));border-block:1px solid var(--line)}
+.sec-head{max-width:640px;margin-bottom:36px;display:flex;flex-direction:column;gap:10px}
+.sec-head.center{margin-inline:auto;text-align:center}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:linear-gradient(160deg,rgba(26,47,149,.5),rgba(10,23,71,.7));border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card p{color:var(--muted)}
+a.card{text-decoration:none;transition:transform .2s,border-color .2s}
+a.card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.ico{width:46px;height:46px;border-radius:12px;background:rgba(255,194,26,.14);display:grid;place-items:center;color:var(--gold)}
+.ico svg{width:24px;height:24px}
+.go{margin-top:auto;color:var(--gold);font-weight:700;padding-top:6px}
+
+.steps{counter-reset:s;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.step{position:relative;padding:28px 24px 24px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.035)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:22px;width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--navy-950);font:800 1.1rem var(--f-display);display:grid;place-items:center}
+.step h3{margin-bottom:6px}
+.step p{color:var(--muted)}
+
+.split{display:grid;gap:36px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center}
+.checklist{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--gold);margin-top:2px;flex:none}
+.check input:checked + span{text-decoration:line-through;color:var(--muted)}
+
+details{border:1px solid var(--line);border-radius:14px;padding:16px 20px;background:rgba(255,255,255,.04)}
+details+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--gold);font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin-top:10px;color:var(--muted)}
+
+.banner{border-radius:28px;padding:clamp(28px,6vw,64px);text-align:center;background:linear-gradient(135deg,var(--navy-700),var(--navy-900));border:1px solid var(--line);position:relative;overflow:hidden}
+.banner::after{content:"★";position:absolute;right:6%;top:-10%;font-size:16rem;color:rgba(255,194,26,.1);line-height:1}
+.banner>*{position:relative;z-index:1}
+.banner p{max-width:520px;margin:14px auto 24px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding-block:36px 48px;color:var(--muted);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer .tagline{font-family:var(--f-display);font-style:italic;color:var(--gold);font-weight:700}
+
+/* branch pages */
+.page{padding-block:44px 80px}
+.page-head{margin-bottom:28px;display:flex;flex-direction:column;gap:8px}
+.panel{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px)}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.88rem;color:var(--muted)}
+input[type=text],input[type=number],input[type=date],select,textarea{font:400 1rem var(--f-body);color:var(--ink);background:rgba(5,13,43,.7);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:180px;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
+.row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.drop{border:2px dashed rgba(255,194,26,.5);border-radius:16px;padding:22px;text-align:center;cursor:pointer;background:rgba(255,194,26,.05);transition:background .2s}
+.drop.over,.drop:hover{background:rgba(255,194,26,.12)}
+.drop b{color:var(--gold)}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:.85rem;border:1px solid var(--line)}
+.chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1rem;padding:0}
+.chip.sel{background:var(--gold);color:var(--navy-950);border-color:var(--gold);font-weight:700}
+button.chip{cursor:pointer;font-family:inherit;color:var(--ink)}
+button.chip.sel{color:var(--navy-950)}
+.status{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);font-size:.95rem}
+.status.err{background:rgba(255,107,122,.14);color:#ffc7cd}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-deep));transition:width .3s}
+
+/* quiz */
+.qmeta{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;color:var(--muted);font-size:.9rem;flex-wrap:wrap}
+.qtext{font:700 clamp(1.15rem,2.6vw,1.5rem) var(--f-display);margin:18px 0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;text-align:left;align-items:flex-start;width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:500 1rem var(--f-body);cursor:pointer;transition:background .15s,border-color .15s}
+.opt:hover:not([disabled]){border-color:var(--gold);background:rgba(255,194,26,.08)}
+.opt b{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:.85rem}
+.opt.right{background:rgba(56,217,150,.16);border-color:var(--good)}
+.opt.wrong{background:rgba(255,107,122,.16);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.explain{margin-top:16px;padding:14px 16px;border-radius:12px;background:rgba(255,194,26,.1);border:1px solid rgba(255,194,26,.35)}
+.score-ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;margin:8px auto 14px;font:800 2.4rem var(--f-display);background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.1) 0)}
+.score-ring span{width:120px;height:120px;border-radius:50%;background:var(--navy-900);display:grid;place-items:center}
+
+/* subjects */
+.subj{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.topic-list{display:grid;gap:8px;margin-top:14px}
+
+/* planner */
+.table-wrap{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.big{font:800 clamp(2.4rem,8vw,4.5rem) var(--f-display);color:var(--gold);line-height:1}
+.timer{font:800 clamp(3.5rem,14vw,7rem) var(--f-display);font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.02em}
+.bars{display:flex;gap:8px;align-items:flex-end;height:150px;padding-top:8px}
+.bars div{flex:1;min-width:0;background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-radius:8px 8px 2px 2px;position:relative;min-height:4px}
+.bars div span{position:absolute;top:-22px;left:0;right:0;text-align:center;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.hist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.hist-row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);flex-wrap:wrap}
+.hist-row b{font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-direction:column;gap:16px}
+.rowflex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+@media (max-width:640px){
+  .brand span{display:none}
+  section.band{padding-block:52px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Star home"><img src="logo-mark.jpg" alt="Star logo"><span><b>Star</b> Exam Prep</span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#practice" data-nav="practice">Practice Lab</a>
+      <a href="#subjects" data-nav="subjects">Subjects</a>
+      <a href="#planner" data-nav="planner">Planner</a>
+      <a href="#progress" data-nav="progress">My Progress</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= HOME (long page) ================= -->
+<div data-view="home">
+  <section class="hero">
+    <div class="wrap">
+      <div class="logo-frame"><img src="logo.jpg" alt="Star: Your Success, Our Priority. A student in a graduation cap studies from an open book."></div>
+      <h1>Prepare smarter.<br><span class="gold">Walk in ready.</span></h1>
+      <p class="lead">Upload your own notes and Star turns them into exam questions. Then plan your weeks, track your topics and see your scores climb.</p>
+      <div class="cta-row">
+        <a class="btn btn-gold" href="#practice">Upload notes &amp; get questions</a>
+        <a class="btn btn-ghost" href="#planner">Plan my revision</a>
+      </div>
+      <div class="exam-tags"><span class="tag">WAEC</span><span class="tag">NECO</span><span class="tag">JAMB</span><span class="tag">Post-UTME</span><span class="tag">School exams</span></div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head center"><span class="eyebrow">How it works</span><h2>From your notes to exam-ready in three steps</h2></div>
+      <div class="steps" style="margin-top:34px">
+        <div class="step"><h3>Add your notes</h3><p>Paste text, upload a .txt or .md file, or snap a photo of your notebook page.</p></div>
+        <div class="step"><h3>Get questions</h3><p>Star writes multiple-choice and theory questions straight from what you wrote, with answers and explanations.</p></div>
+        <div class="step"><h3>Practise and review</h3><p>Answer, see where you slipped, and repeat until the topic feels easy. Every score is saved.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Branches</span><h2>Everything you need, in one place</h2><p class="muted">Each branch does one job well. Jump into any of them.</p></div>
+      <div class="grid g3">
+        <a class="card" href="#practice">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12 4 4m-4-4L8 7M5 15v4h14v-4"/></svg></div>
+          <h3>Practice Lab</h3><p>Upload notes and get a custom quiz with answers and explanations.</p><span class="go">Open →</span></a>
+        <a class="card" href="#subjects">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg></div>
+          <h3>Subjects</h3><p>Topic checklists for core WAEC, NECO and JAMB subjects. Tick off what you've covered.</p><span class="go">Open →</span></a>
+        <a class="card" href="#planner">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <h3>Planner &amp; Focus Timer</h3><p>Count down to your exam, get a weekly timetable and study in focused 25-minute rounds.</p><span class="go">Open →</span></a>
+        <a class="card" href="#progress">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
+          <h3>My Progress</h3><p>See every quiz score, your average and how much of each subject you've covered.</p><span class="go">Open →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Study methods that work</span><h2>Revise like the top scorers do</h2></div>
+      <div class="grid g3">
+        <div class="card"><h3>Test yourself, don't just reread</h3><p>Pulling answers out of memory builds stronger recall than highlighting. That is why Star gives you questions, not summaries.</p></div>
+        <div class="card"><h3>Space it out</h3><p>Revisit a topic after 1 day, 3 days and 1 week. A short return visit beats one long cram.</p></div>
+        <div class="card"><h3>Practise past-question style</h3><p>Set your quiz to the exam you are writing so the wording and difficulty feel familiar on the day.</p></div>
+        <div class="card"><h3>Study in short rounds</h3><p>25 minutes on, 5 off. Your focus stays sharp and the phone stays away.</p></div>
+        <div class="card"><h3>Teach it back</h3><p>Explain a topic aloud to a friend or a wall. Where you stumble is where to revise next.</p></div>
+        <div class="card"><h3>Protect your sleep</h3><p>Memory is stored while you sleep. Stopping at night beats studying till 3 a.m.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">Exam day</span>
+        <h2>Your night-before checklist</h2>
+        <p class="muted">Small things cause big stress. Tick these off the evening before. Your ticks are saved on this device.</p>
+      </div>
+      <div class="checklist" id="examChecklist"></div>
+    </div>
+  </section>
+
+  <section class="band alt">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Subjects</span><h2>Start with the subject you fear most</h2><p class="muted">Pick one, open its topic list and begin. Tackling the hard one first makes the rest feel lighter.</p></div>
+      <div class="rowflex" id="homeSubjects"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap" style="max-width:820px">
+      <div class="sec-head center"><span class="eyebrow">Questions</span><h2>Good to know</h2></div>
+      <details><summary>What kind of notes can I upload?</summary><p>Paste any typed notes, upload a .txt or .md file, or add a clear photo of a notebook page. Photos work when the Practice Lab shows the photo option.</p></details>
+      <details><summary>Are the questions from my notes only?</summary><p>Yes. Star writes questions from the material you provide, so you are tested on what your teacher actually taught.</p></details>
+      <details><summary>Can the generated answers be wrong?</summary><p>Questions are written by AI and can contain mistakes. Check surprising answers against your textbook or teacher.</p></details>
+      <details><summary>Is my progress saved?</summary><p>Scores, ticks and your plan are saved in this browser. They stay on this device and are not shared.</p></details>
+      <details><summary>Does Star replace my textbook?</summary><p>No. Star is for practice and planning. Use it next to your textbooks, class notes and past question papers.</p></details>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="banner">
+        <span class="eyebrow">Your success, our priority</span>
+        <h2 style="margin-top:10px">Ten minutes today beats ten hours of worry tomorrow.</h2>
+        <p>Upload one page of notes and answer your first question right now.</p>
+        <a class="btn btn-gold" href="#practice">Start practising</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= PRACTICE LAB ================= -->
+<div data-view="practice" hidden>
+  <div class="wrap page">
+    <div class="page-head"><span class="eyebrow">Branch 1</span><h2>Practice Lab</h2><p class="muted">Give Star your notes. Get exam questions back.</p></div>
+
+    <div class="panel stack" id="setup">
+      <label class="f">Topic name (optional)
+        <input type="text" id="topicName" placeholder="e.g. Photosynthesis, Quadratic equations" maxlength="80">
+      </label>
+      <label class="f" for="notesText">Your notes
+        <textarea id="notesText" placeholder="Paste your notes here, or upload a file below."></textarea>
+      </label>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload notes file">
+        <b>Upload notes</b> or drag a file here<br><span class="muted" id="dropHint">.txt, .md or .csv files</span>
+        <input type="file" id="fileInput" accept=".txt,.md,.csv,text/plain" multiple hidden>
+      </div>
+      <div class="files" id="fileList"></div>
+      <div class="row">
+        <label class="f">Exam style
+          <select id="examStyle"><option>WAEC</option><option>NECO</option><option>JAMB</option><option>Post-UTME</option><option>General school test</option></select>
+        </label>
+        <label class="f">Number of questions
+          <select id="qCount"><option>5</option><option selected>8</option><option>12</option><option>15</option></select>
+        </label>
+        <label class="f">Question type
+          <select id="qType"><option value="mcq">Multiple choice</option><option value="mixed">Mixed (MCQ + theory)</option><option value="theory">Theory only</option></select>
+        </label>
+      </div>
+      <div class="rowflex">
+        <button class="btn btn-gold" id="genBtn">Generate questions</button>
+        <button class="btn btn-ghost" id="sampleBtn" type="button">Try with sample notes</button>
+      </div>
+      <div class="status" id="genStatus" hidden></div>
+    </div>
+
+    <div class="panel" id="quiz" hidden></div>
+  </div>
+</div>
+
+<!-- ================= SUBJECTS ================= -->
+<div data-view="subjects" hidden>
+  <div class="wrap page">
+    <div class="page-head"><span class="eyebrow">Branch 2</span><h2>Subjects</h2><p class="muted">Pick a subject and tick topics as you finish them.</p></div>
+    <div class="grid g3" id="subjectGrid"></div>
+    <div class="panel" id="subjectDetail" style="margin-top:22px" hidden></div>
+  </div>
+</div>
+
+<!-- ================= PLANNER ================= -->
+<div data-view="planner" hidden>
+  <div class="wrap page">
+    <div class="page-head"><span class="eyebrow">Branch 3</span><h2>Planner &amp; Focus Timer</h2><p class="muted">Know how many days you have and what to do each day.</p></div>
+    <div class="grid g2">
+      <div class="panel stack">
+        <h3>Exam countdown</h3>
+        <div class="row">
+          <label class="f">Exam name<input type="text" id="pExam" placeholder="e.g. WAEC 2027" maxlength="40"></label>
+          <label class="f">Exam date<input type="date" id="pDate"></label>
+          <label class="f">Study hours per day<input type="number" id="pHours" min="1" max="12" value="3"></label>
+        </div>
+        <div class="muted" style="font-weight:700;font-size:.88rem">Subjects to revise</div>
+        <div class="files" id="pSubjects" style="margin-top:0"></div>
+        <div class="rowflex"><button class="btn btn-gold" id="planBtn">Build my plan</button></div>
+        <div id="countdown"></div>
+      </div>
+      <div class="panel stack">
+        <h3>Focus timer</h3>
+        <div class="rowflex" style="justify-content:center">
+          <button class="chip sel" data-mins="25">Focus 25</button>
+          <button class="chip" data-mins="10">Quick 10</button>
+          <button class="chip" data-mins="45">Deep 45</button>
+          <button class="chip" data-mins="5">Break 5</button>
+        </div>
+        <div class="timer" id="timerDisplay" role="timer" aria-live="off">25:00</div>
+        <div class="rowflex" style="justify-content:center">
+          <button class="btn btn-gold" id="tStart">Start</button>
+          <button class="btn btn-ghost" id="tReset">Reset</button>
+        </div>
+        <p class="muted" style="text-align:center" id="tCount"></p>
+      </div>
+    </div>
+    <div class="panel" id="planOut" style="margin-top:22px" hidden></div>
+  </div>
+</div>
+
+<!-- ================= PROGRESS ================= -->
+<div data-view="progress" hidden>
+  <div class="wrap page">
+    <div class="page-head"><span class="eyebrow">Branch 4</span><h2>My Progress</h2><p class="muted">Your quiz history and topic coverage, saved on this device.</p></div>
+    <div class="grid g3" id="progStats"></div>
+    <div class="panel" style="margin-top:22px"><h3>Last 10 quiz scores</h3><div id="progChart"></div></div>
+    <div class="panel" style="margin-top:22px"><h3>Topic coverage</h3><div id="progCover" class="stack" style="margin-top:14px"></div></div>
+    <div class="panel" style="margin-top:22px"><div class="rowflex" style="justify-content:space-between"><h3>Quiz history</h3><button class="btn btn-ghost btn-sm" id="clearHist">Clear history</button></div><div class="hist" id="progHist"></div></div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><span class="tagline">Your Success, Our Priority.</span><br>Star Exam Prep. Practise, plan and pass.</div>
+    <div class="rowflex"><a href="#practice">Practice Lab</a><a href="#subjects">Subjects</a><a href="#planner">Planner</a><a href="#progress">Progress</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem("star:"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("star:"+k,JSON.stringify(v))}catch(e){}}};
+function el(tag,props,...kids){const n=document.createElement(tag);if(props)for(const k in props){if(k==="class")n.className=props[k];else if(k==="text")n.textContent=props[k];else if(k.startsWith("on"))n.addEventListener(k.slice(2),props[k]);else n.setAttribute(k,props[k])}kids.flat().forEach(c=>n.append(c instanceof Node?c:document.createTextNode(c)));return n}
+const fmtDate=d=>new Date(d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+
+/* ---------- data ---------- */
+const SUBJECTS={
+ "English Language":["Lexis and structure","Comprehension passages","Summary writing","Essay and letter writing","Oral English: vowels and consonants","Stress and intonation","Figures of speech"],
+ "Mathematics":["Number bases and indices","Algebra and equations","Quadratic equations","Sequences and series","Geometry and mensuration","Trigonometry","Statistics and probability","Differentiation basics"],
+ "Biology":["Cell structure and function","Nutrition and digestion","Photosynthesis","Respiration and excretion","Reproduction","Genetics and heredity","Ecology and environment","Evolution"],
+ "Chemistry":["Atomic structure","Chemical bonding","Acids, bases and salts","Mole concept and stoichiometry","Organic chemistry","Electrolysis","Rates and equilibrium","Metals and non-metals"],
+ "Physics":["Motion and Newton's laws","Work, energy and power","Heat and gas laws","Waves and sound","Light and optics","Electricity and circuits","Magnetism","Atomic and nuclear physics"],
+ "Economics":["Basic concepts and scarcity","Demand and supply","Production and costs","Market structures","National income","Money and banking","Public finance","International trade"],
+ "Government":["Basic concepts of government","Constitutions","Arms of government","Political parties and elections","Federalism","Nigerian independence and history","Foreign policy and ECOWAS"],
+ "Literature-in-English":["Drama texts and elements","Prose texts and plot","Poetry and literary devices","Themes and characters","Unseen passages"],
+ "Civic Education":["Citizenship and rights","Democracy and rule of law","Values and national ideals","Social issues and responsibilities","Constitution and duties"],
+ "Agricultural Science":["Soil and soil fertility","Crop production","Animal husbandry","Farm tools and machinery","Agricultural economics","Pests and diseases"]
+};
+const SUBJECT_NAMES=Object.keys(SUBJECTS);
+const CHECKLIST=["Admission slip or exam registration card in your bag","Two or three pens, pencils, eraser, ruler and calculator checked","Route to the exam hall and time of arrival decided","Light review only: formulas, definitions and your weak topics","Uniform and school items laid out","Water and a simple snack packed","Phone charged but left out of your study space","Sleep by 10 p.m. Your brain needs it"];
+const SAMPLE_NOTES=`Photosynthesis is the process by which green plants make food using light energy. It takes place in the chloroplasts, which contain the green pigment chlorophyll. The raw materials are carbon dioxide and water. Carbon dioxide enters the leaf through the stomata, and water is absorbed from the soil by the roots and carried to the leaves through the xylem.
+
+The word equation is: carbon dioxide + water, in the presence of light and chlorophyll, produces glucose + oxygen. Oxygen is released as a by-product through the stomata. Glucose is either used for respiration, converted to starch for storage, or changed into cellulose for building cell walls.
+
+Light is needed for the light-dependent stage, which happens in the grana of the chloroplast. Here water is split and oxygen is released. The light-independent stage takes place in the stroma, where carbon dioxide is turned into glucose.
+
+Factors affecting the rate of photosynthesis include light intensity, carbon dioxide concentration, temperature and water supply. A starch test with iodine solution turns blue-black when starch is present, which shows that photosynthesis has taken place in a leaf. Plants kept in the dark for 24 hours are destarched before this experiment.`;
+
+/* ---------- routing ---------- */
+const views=$$("[data-view]");
+function route(){
+  let h=(location.hash||"#home").slice(1); if(!views.some(v=>v.dataset.view===h))h="home";
+  views.forEach(v=>v.hidden=v.dataset.view!==h);
+  $$("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===h));
+  window.scrollTo(0,0);
+  if(h==="practice"){const pt=store.get("prefTopic",null);if(pt){store.set("prefTopic",null);$("#topicName").value=pt}}
+  if(h==="progress")renderProgress();
+  if(h==="subjects")renderSubjects();
+  if(h==="planner")renderPlannerState();
+  if(h==="home")renderHomeBits();
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- home bits ---------- */
+function renderHomeBits(){
+  const box=$("#examChecklist"); if(!box.children.length){
+    const saved=store.get("check",{});
+    CHECKLIST.forEach((t,i)=>{
+      const cb=el("input",{type:"checkbox"}); cb.checked=!!saved[i];
+      cb.addEventListener("change",()=>{const s=store.get("check",{});s[i]=cb.checked;store.set("check",s)});
+      box.append(el("label",{class:"check"},cb,el("span",{text:t})));
+    });
+  }
+  const hs=$("#homeSubjects"); if(!hs.children.length){
+    SUBJECT_NAMES.forEach(n=>hs.append(el("a",{class:"chip",href:"#subjects",text:n,onclick:()=>store.set("openSubject",n)})));
+  }
+}
+
+/* ---------- subjects ---------- */
+function coverage(name){const d=store.get("topics",{})[name]||{};const t=SUBJECTS[name].length;const c=SUBJECTS[name].filter(x=>d[x]).length;return{c,t,p:Math.round(c/t*100)}}
+function renderSubjects(){
+  const grid=$("#subjectGrid"); grid.textContent="";
+  SUBJECT_NAMES.forEach(n=>{
+    const cv=coverage(n);
+    const b=el("button",{class:"card subj",type:"button"},el("h3",{text:n}),el("p",{text:cv.c+" of "+cv.t+" topics covered"}),el("div",{class:"bar"},el("i",{style:"width:"+cv.p+"%"})));
+    b.addEventListener("click",()=>openSubject(n));
+    grid.append(b);
+  });
+  const pre=store.get("openSubject",null); if(pre){store.set("openSubject",null);openSubject(pre,true)}
+}
+function openSubject(name,noScroll){
+  const box=$("#subjectDetail"); box.hidden=false; box.textContent="";
+  const data=store.get("topics",{});
+  const prog=el("div",{class:"bar"},el("i"));
+  const upd=()=>{const cv=coverage(name);prog.firstChild.style.width=cv.p+"%";label.textContent=cv.c+" of "+cv.t+" topics covered ("+cv.p+"%)"};
+  const label=el("p",{class:"muted"});
+  box.append(el("h3",{text:name}),label,prog);
+  const list=el("div",{class:"topic-list"});
+  SUBJECTS[name].forEach(t=>{
+    const cb=el("input",{type:"checkbox"}); cb.checked=!!(data[name]&&data[name][t]);
+    cb.addEventListener("change",()=>{const d=store.get("topics",{});d[name]=d[name]||{};d[name][t]=cb.checked;store.set("topics",d);upd();renderSubjectsCards()});
+    list.append(el("label",{class:"check"},cb,el("span",{text:t})));
+  });
+  box.append(list,el("div",{class:"rowflex",style:"margin-top:18px"},
+    el("a",{class:"btn btn-gold",href:"#practice",text:"Practise this subject with my notes",onclick:()=>store.set("prefTopic",name)})));
+  upd(); if(!noScroll)box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderSubjectsCards(){ // refresh bars without closing the detail
+  $$("#subjectGrid .card").forEach((c,i)=>{const n=SUBJECT_NAMES[i],cv=coverage(n);c.querySelector("p").textContent=cv.c+" of "+cv.t+" topics covered";c.querySelector(".bar i").style.width=cv.p+"%"});
+}
+
+/* ---------- practice lab ---------- */
+const state={files:[],images:[],quiz:null};
+const drop=$("#drop"),fileInput=$("#fileInput");
+drop.addEventListener("click",()=>fileInput.click());
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click()}});
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+fileInput.addEventListener("change",()=>{addFiles(fileInput.files);fileInput.value=""});
+
+async function addFiles(list){
+  for(const f of list){
+    if(f.type.startsWith("image/")){ if(state.imagesOK){state.images.push(f)} else {setStatus("Photo notes are not available here. Paste the text or upload a .txt file instead.",true)}; continue}
+    if(/\.(txt|md|csv)$/i.test(f.name)||f.type.startsWith("text/")){
+      const t=await f.text(); state.files.push({name:f.name,text:t});
+    } else setStatus("\""+f.name+"\" is not supported. Use .txt, .md or .csv"+(state.imagesOK?", or a photo":"")+".",true);
+  }
+  renderFiles();
+}
+function renderFiles(){
+  const box=$("#fileList"); box.textContent="";
+  state.files.forEach((f,i)=>box.append(el("span",{class:"chip"},f.name,el("button",{type:"button","aria-label":"Remove "+f.name,onclick:()=>{state.files.splice(i,1);renderFiles()}},"×"))));
+  state.images.forEach((f,i)=>box.append(el("span",{class:"chip"},"📷 "+f.name,el("button",{type:"button","aria-label":"Remove "+f.name,onclick:()=>{state.images.splice(i,1);renderFiles()}},"×"))));
+}
+function setStatus(msg,err){const s=$("#genStatus");s.hidden=!msg;s.textContent=msg||"";s.classList.toggle("err",!!err)}
+
+$("#sampleBtn").addEventListener("click",()=>{$("#topicName").value="Photosynthesis";$("#notesText").value=SAMPLE_NOTES;setStatus("Sample notes loaded. Press Generate questions.")});
+$("#genBtn").addEventListener("click",generate);
+
+let sampleFn=null;
+(async()=>{ try{ sampleFn=await window.claude.use("sample"); if(sampleFn){ try{const l=await sampleFn.limits(); if(l&&l.images){state.imagesOK=true;fileInput.accept+=",image/*";$("#dropHint").textContent=".txt, .md, .csv files or photos of your notes"}}catch(e){} } }catch(e){sampleFn=null} })();
+
+function collectNotes(){return [$("#notesText").value.trim(),...state.files.map(f=>f.text.trim())].filter(Boolean).join("\n\n")}
+
+async function generate(){
+  const notes=collectNotes();
+  if(!notes&&!state.images.length){setStatus("Add some notes first: paste text or upload a file.",true);return}
+  if(notes&&notes.length<80&&!state.images.length){setStatus("Those notes are very short. Add a few more sentences for better questions.",true);return}
+  const n=+$("#qCount").value,type=$("#qType").value,style=$("#examStyle").value,topic=$("#topicName").value.trim()||"My notes";
+  const btn=$("#genBtn");btn.disabled=true;$("#quiz").hidden=true;
+  let qs=null,mode="ai";
+  if(sampleFn){
+    setStatus("Reading your notes and writing questions…");
+    try{ qs=await aiQuestions(notes.slice(0,14000),n,type,style); }
+    catch(e){ if(e&&e.code==="not_granted") setStatus("Permission was not given, so Star will use basic mode instead."); else setStatus("The question writer did not respond, so Star will use basic mode instead."); qs=null; }
+  }
+  if(!qs||!qs.length){
+    mode="basic";
+    if(!notes){setStatus("Basic mode needs typed notes. Paste text or upload a .txt file.",true);btn.disabled=false;return}
+    qs=basicQuestions(notes,n);
+    if(!qs.length){setStatus("Not enough full sentences to build questions. Add more detailed notes.",true);btn.disabled=false;return}
+  }
+  btn.disabled=false;
+  setStatus(mode==="ai"?"Done. "+qs.length+" questions ready below. AI can make mistakes, so check surprising answers.":"Basic mode: fill-in-the-blank questions built from your sentences. "+qs.length+" ready below.");
+  startQuiz(qs,topic,style);
+}
+
+async function aiQuestions(notes,n,type,style){
+  const typeRule={mcq:"All questions must be multiple choice.",theory:"All questions must be theory (short written answer).",mixed:"Use about 70% multiple choice and 30% theory."}[type];
+  const prompt=`You are an exam setter for ${style} (Nigeria). Write exactly ${n} practice questions using ONLY the student's notes${state.images.length?" (text below and the attached photos)":""}. ${typeRule}
+Mix easy, medium and harder questions. Do not repeat questions. Every fact must come from the notes.
+Return ONLY valid JSON, no markdown, in this shape:
+{"questions":[
+ {"type":"mcq","q":"question text","options":["A text","B text","C text","D text"],"answer":0,"explain":"one or two sentences why"},
+ {"type":"theory","q":"question text","model":"a concise model answer with key points","explain":"marking tip"}
+]}
+"answer" is the zero-based index of the correct option. MCQs have exactly 4 plausible options.
+
+STUDENT NOTES:
+"""
+${notes||"(see attached photos)"}
+"""`;
+  const opts={modelTier:"default",cache:false};
+  if(state.images.length)opts.images=state.images.slice(0,4);
+  const out=await sampleFn.json(prompt,opts);
+  const arr=(out&&out.questions)||(Array.isArray(out)?out:[]);
+  return arr.filter(q=>q&&typeof q.q==="string").map(q=>{
+    if(q.type==="theory"||!Array.isArray(q.options)) return {type:"theory",q:q.q,model:String(q.model||q.answer||""),explain:String(q.explain||"")};
+    const o=q.options.slice(0,4).map(String); let a=Number.isInteger(q.answer)?q.answer:0; if(a<0||a>=o.length)a=0;
+    return {type:"mcq",q:q.q,options:o,answer:a,explain:String(q.explain||"")};
+  }).filter(q=>q.type==="theory"||q.options.length>=2);
+}
+
+const STOP=new Set("the a an and or but of to in on at by for with from as is are was were be been being this that these those it its into than then there their they them which who whom whose what when where why how not no can could may might will would should have has had do does did also such more most other some any each both few many much very over under between through during before after about above below up down out off so if because while using used use called known".split(" "));
+function basicQuestions(text,n){
+  const sents=text.replace(/\s+/g," ").split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>=40&&s.length<=260&&/[a-z]/i.test(s));
+  const wordsAll=[...new Set((text.match(/[A-Za-z][A-Za-z-]{4,}/g)||[]).map(w=>w.toLowerCase()).filter(w=>!STOP.has(w)))];
+  const out=[];
+  const shuffled=sents.map(s=>[Math.random(),s]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  for(const s of shuffled){
+    if(out.length>=n)break;
+    const ws=(s.match(/[A-Za-z][A-Za-z-]{4,}/g)||[]).filter(w=>!STOP.has(w.toLowerCase()));
+    if(!ws.length)continue;
+    const key=ws.sort((a,b)=>b.length-a.length)[0];
+    const pool=wordsAll.filter(w=>w!==key.toLowerCase()&&Math.abs(w.length-key.length)<=4);
+    if(pool.length<3)continue;
+    const dis=pool.map(w=>[Math.random(),w]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);
+    const cap=w=>key[0]===key[0].toUpperCase()?w[0].toUpperCase()+w.slice(1):w;
+    const opts=[key.toLowerCase(),...dis].map(w=>[Math.random(),w]).sort((a,b)=>a[0]-b[0]).map(x=>cap(x[1]));
+    const answer=opts.findIndex(o=>o.toLowerCase()===key.toLowerCase());
+    out.push({type:"mcq",q:"Fill in the blank: "+s.replace(new RegExp("\\b"+key.replace(/[-]/g,"\\-")+"\\b"),"_____"),options:opts,answer,explain:"From your notes: “"+s+"”"});
+  }
+  return out;
+}
+
+/* quiz runner */
+function startQuiz(qs,topic,style){
+  state.quiz={qs,topic,style,i:0,score:0,done:[],started:Date.now()};
+  $("#quiz").hidden=false; renderQ(); $("#quiz").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderQ(){
+  const z=state.quiz,box=$("#quiz");box.textContent="";
+  if(z.i>=z.qs.length)return renderResult();
+  const q=z.qs[z.i];
+  box.append(el("div",{class:"qmeta"},el("span",{text:z.topic+" · "+z.style}),el("span",{text:"Question "+(z.i+1)+" of "+z.qs.length+" · Score "+z.score})),
+    el("div",{class:"bar"},el("i",{style:"width:"+(z.i/z.qs.length*100)+"%"})),
+    el("div",{class:"qtext",text:q.q}));
+  const next=el("button",{class:"btn btn-gold",style:"margin-top:18px",hidden:"",text:z.i===z.qs.length-1?"See results":"Next question",onclick:()=>{z.i++;renderQ()}});
+  next.hidden=true;
+  if(q.type==="mcq"){
+    const opts=el("div",{class:"opts"});
+    q.options.forEach((t,idx)=>{
+      const b=el("button",{class:"opt",type:"button"},el("b",{text:"ABCD"[idx]}),el("span",{text:t}));
+      b.addEventListener("click",()=>{
+        $$(".opt",opts).forEach((x,j)=>{x.disabled=true;if(j===q.answer)x.classList.add("right")});
+        const ok=idx===q.answer; if(!ok)b.classList.add("wrong"); else z.score++;
+        z.done.push({q:q.q,ok,answer:q.options[q.answer],explain:q.explain});
+        if(q.explain)box.insertBefore(el("div",{class:"explain"},el("b",{text:ok?"Correct. ":"Not quite. "}),q.explain),next);
+        else box.insertBefore(el("div",{class:"explain",text:ok?"Correct.":"Not quite."}),next);
+        next.hidden=false;
+      });
+      opts.append(b);
+    });
+    box.append(opts);
+  } else {
+    const ta=el("textarea",{placeholder:"Write your answer here (optional), then reveal the model answer.",style:"min-height:120px"});
+    const reveal=el("button",{class:"btn btn-ghost",type:"button",text:"Reveal model answer"});
+    const area=el("div");
+    reveal.addEventListener("click",()=>{
+      reveal.disabled=true;
+      area.append(el("div",{class:"explain"},el("b",{text:"Model answer: "}),q.model||"(none given)",q.explain?el("div",{class:"muted",style:"margin-top:8px",text:q.explain}):""),
+        el("div",{class:"rowflex",style:"margin-top:12px"},el("span",{class:"muted",text:"How did you do?"}),
+          el("button",{class:"btn btn-ghost btn-sm",text:"I got it",onclick:()=>mark(true)}),el("button",{class:"btn btn-ghost btn-sm",text:"Missed it",onclick:()=>mark(false)})));
+    });
+    function mark(ok){ if(z.done.length>z.i)return; if(ok)z.score++; z.done.push({q:q.q,ok,answer:q.model,explain:q.explain}); $$(".btn-sm",area).forEach(b=>b.disabled=true); next.hidden=false }
+    box.append(ta,el("div",{class:"rowflex",style:"margin-top:12px"},reveal),area);
+  }
+  box.append(next);
+}
+function renderResult(){
+  const z=state.quiz,box=$("#quiz");box.textContent="";
+  const pct=Math.round(z.score/z.qs.length*100);
+  const msg=pct>=80?"Excellent. You know this topic well.":pct>=50?"Good effort. Review the ones you missed and try again.":"Keep going. Read your notes again, then retry this quiz.";
+  const hist=store.get("hist",[]); hist.unshift({t:Date.now(),topic:z.topic,style:z.style,score:z.score,total:z.qs.length,pct}); store.set("hist",hist.slice(0,100));
+  const wrong=z.done.filter(d=>!d.ok);
+  box.append(el("div",{style:"text-align:center"},
+    el("div",{class:"score-ring",style:"--p:"+pct},el("span",{text:pct+"%"})),
+    el("h3",{text:z.score+" out of "+z.qs.length+" correct"}),el("p",{class:"muted",style:"margin-top:6px",text:msg})));
+  if(wrong.length){
+    box.append(el("h3",{style:"margin:24px 0 8px",text:"Review what you missed"}));
+    wrong.forEach(w=>box.append(el("div",{class:"explain",style:"margin-top:10px"},el("b",{text:w.q}),el("div",{style:"margin-top:6px"},"Answer: "+w.answer),w.explain?el("div",{class:"muted",style:"margin-top:4px",text:w.explain}):"")));
+  }
+  box.append(el("div",{class:"rowflex",style:"margin-top:22px"},
+    el("button",{class:"btn btn-gold",text:"Retry this quiz",onclick:()=>startQuiz(z.qs,z.topic,z.style)}),
+    el("button",{class:"btn btn-ghost",text:"New notes",onclick:()=>{$("#quiz").hidden=true;$("#setup").scrollIntoView({behavior:"smooth"})}}),
+    el("a",{class:"btn btn-ghost",href:"#progress",text:"See my progress"})));
+}
+
+/* ---------- planner ---------- */
+const picked=new Set(store.get("pPicked",["English Language","Mathematics"]));
+function renderPlannerState(){
+  const p=store.get("plan",null);
+  const box=$("#pSubjects"); box.textContent="";
+  SUBJECT_NAMES.forEach(n=>{const b=el("button",{class:"chip"+(picked.has(n)?" sel":""),type:"button",text:n});b.addEventListener("click",()=>{picked.has(n)?picked.delete(n):picked.add(n);b.classList.toggle("sel");store.set("pPicked",[...picked])});box.append(b)});
+  if(p){$("#pExam").value=p.exam||"";$("#pDate").value=p.date||"";$("#pHours").value=p.hours||3}
+  else if(!$("#pDate").value){const d=new Date();d.setDate(d.getDate()+60);$("#pDate").value=d.toISOString().slice(0,10)}
+  if(p)buildPlan(true);
+  updTimerText();
+}
+$("#planBtn").addEventListener("click",()=>buildPlan(false));
+function buildPlan(quiet){
+  const date=$("#pDate").value,hours=Math.max(1,Math.min(12,+$("#pHours").value||3)),exam=$("#pExam").value.trim()||"My exam";
+  const subs=[...picked]; const out=$("#planOut"),cd=$("#countdown");
+  if(!date){cd.textContent="Pick your exam date first.";return}
+  if(!subs.length){cd.textContent="Choose at least one subject.";return}
+  store.set("plan",{exam,date,hours});
+  const today=new Date();today.setHours(0,0,0,0);
+  const target=new Date(date+"T00:00:00");
+  const days=Math.round((target-today)/86400000);
+  cd.textContent="";
+  if(days<0){cd.append(el("p",{class:"muted",text:"That date has passed. Pick a new exam date."}));out.hidden=true;return}
+  cd.append(el("div",{class:"big",text:String(days)}),el("p",{class:"muted",text:(days===1?"day":"days")+" until "+exam+" · "+fmtDate(target)}));
+  const blocks=Math.max(1,Math.round(hours*60/45)); // 45-minute blocks
+  const rows=[]; let k=0; const span=Math.min(7,days+1);
+  for(let d=0;d<span;d++){
+    const date=new Date(today);date.setDate(date.getDate()+d);
+    const chips=[]; for(let b=0;b<blocks;b++){chips.push(subs[k%subs.length]);k++}
+    const counts={};chips.forEach(c=>counts[c]=(counts[c]||0)+1);
+    rows.push({date,counts});
+  }
+  out.hidden=false;out.textContent="";
+  out.append(el("h3",{text:"Your next "+span+" days"}),el("p",{class:"muted",text:blocks+" × 45-minute blocks a day, rotating through your subjects. Take a 10-minute break between blocks."}));
+  const tbl=el("table",null,el("thead",null,el("tr",null,el("th",{text:"Day"}),el("th",{text:"What to study"}))));
+  const tb=el("tbody");
+  rows.forEach((r,i)=>{
+    const cell=el("td");
+    Object.entries(r.counts).forEach(([s,c])=>cell.append(el("span",{class:"chip",style:"margin:0 6px 6px 0",text:s+(c>1?" × "+c:"")})));
+    tb.append(el("tr",null,el("td",{text:(i===0?"Today · ":"")+r.date.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}),cell));
+  });
+  tbl.append(tb);out.append(el("div",{class:"table-wrap"},tbl));
+  const tip=days>14?"You have time. Cover every topic once, then switch to practice quizzes in the Practice Lab.":days>7?"Start mixing in daily quizzes on the topics you ticked as covered.":"Final stretch. Focus on weak topics, past questions and sleep.";
+  out.append(el("div",{class:"explain",text:tip}));
+}
+
+/* timer */
+let tMins=25,tLeft=25*60,tEnd=0,tInt=null,tRunning=false;
+function updTimerText(){
+  const m=Math.floor(tLeft/60),s=tLeft%60;
+  $("#timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  const td=store.get("tdone",{d:"",n:0}); const today=new Date().toDateString();
+  $("#tCount").textContent=(td.d===today?td.n:0)+" study rounds finished today";
+}
+$$("[data-mins]").forEach(b=>b.addEventListener("click",()=>{
+  $$("[data-mins]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+  tMins=+b.dataset.mins;stopT();tLeft=tMins*60;updTimerText();
+}));
+function stopT(){clearInterval(tInt);tRunning=false;$("#tStart").textContent="Start"}
+$("#tStart").addEventListener("click",()=>{
+  if(tRunning){stopT();return}
+  tRunning=true;$("#tStart").textContent="Pause";tEnd=Date.now()+tLeft*1000;
+  tInt=setInterval(()=>{
+    tLeft=Math.max(0,Math.round((tEnd-Date.now())/1000));updTimerText();
+    if(tLeft<=0){stopT();beep();
+      if(tMins>=10){const today=new Date().toDateString();const td=store.get("tdone",{d:"",n:0});store.set("tdone",{d:today,n:(td.d===today?td.n:0)+1})}
+      tLeft=tMins*60;updTimerText();$("#timerDisplay").textContent="Done!";}
+  },250);
+});
+$("#tReset").addEventListener("click",()=>{stopT();tLeft=tMins*60;updTimerText()});
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.2,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.2);o.start(c.currentTime+t);o.stop(c.currentTime+t+.22)})}catch(e){}}
+
+/* ---------- progress ---------- */
+let confirmClear=false;
+function renderProgress(){
+  const h=store.get("hist",[]);
+  const stats=$("#progStats");stats.textContent="";
+  const avg=h.length?Math.round(h.reduce((a,b)=>a+b.pct,0)/h.length):0, best=h.length?Math.max(...h.map(x=>x.pct)):0;
+  const totalT=SUBJECT_NAMES.reduce((a,n)=>a+SUBJECTS[n].length,0),doneT=SUBJECT_NAMES.reduce((a,n)=>a+coverage(n).c,0);
+  [["Quizzes taken",h.length],["Average score",h.length?avg+"%":"–"],["Best score",h.length?best+"%":"–"],["Topics covered",doneT+" / "+totalT]].forEach(([l,v])=>stats.append(el("div",{class:"card"},el("p",{text:l}),el("div",{class:"big",style:"font-size:2.6rem",text:String(v)}))));
+  const ch=$("#progChart");ch.textContent="";
+  if(!h.length)ch.append(el("p",{class:"muted",style:"margin-top:10px",text:"No quizzes yet. Take one in the Practice Lab and your scores will appear here."}));
+  else{const bars=el("div",{class:"bars",style:"margin-top:26px"});h.slice(0,10).reverse().forEach(x=>bars.append(el("div",{style:"height:"+Math.max(3,x.pct)+"%",title:x.topic+" "+x.pct+"%"},el("span",{text:x.pct+"%"}))));ch.append(bars)}
+  const cv=$("#progCover");cv.textContent="";
+  SUBJECT_NAMES.forEach(n=>{const c=coverage(n);cv.append(el("div",null,el("div",{class:"rowflex",style:"justify-content:space-between;margin-bottom:6px"},el("span",{text:n}),el("span",{class:"muted",text:c.c+"/"+c.t})),el("div",{class:"bar"},el("i",{style:"width:"+c.p+"%"}))))});
+  const hl=$("#progHist");hl.textContent="";
+  if(!h.length)hl.append(el("p",{class:"muted",text:"Nothing here yet."}));
+  h.slice(0,20).forEach(x=>hl.append(el("div",{class:"hist-row"},el("span",null,el("b",{text:x.topic}),el("span",{class:"muted",text:" · "+x.style+" · "+fmtDate(x.t)})),el("b",{text:x.score+"/"+x.total+" ("+x.pct+"%)"}))));
+  const cb=$("#clearHist");cb.textContent="Clear history";confirmClear=false;
+}
+$("#clearHist").addEventListener("click",e=>{
+  if(!confirmClear){confirmClear=true;e.target.textContent="Tap again to confirm";return}
+  store.set("hist",[]);renderProgress();
+});
+
+/* ---------- boot ---------- */
+const pt=store.get("prefTopic",null);if(pt){store.set("prefTopic",null);$("#topicName").value=pt}
+route();
+})();
+</script>
+
+</body>
+</html>
